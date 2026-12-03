@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REMAP: Vision Language Models as Sparse Arbiters for Global SfM</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Editorial Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="#top" aria-label="REMAP Research Home">
+        <span class="brand-wordmark">REMAP</span>
+        <span class="brand-divider"></span>
+        <span class="brand-label">Research · 3D Vision</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Section navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#interactive-3d">3D Comparison</a>
+        <a href="#visualizations">Visualizations</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#citation">Citation</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-pill" href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary</a>
+        <a class="btn-pill primary" href="assets/paper.pdf" target="_blank" rel="noopener">Read Paper</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="article-hero">
+      <div class="container-wide">
+        <div class="hero-meta-row">
+          <span class="category-pill">Research</span>
+          <span>Global Structure from Motion</span>
+        </div>
+
+        <h1 class="hero-title">
+          Vision Language Models as Sparse Arbiters for Global Structure from Motion
+        </h1>
+
+        <div class="hero-authors">
+          <span>Sheng Liu</span>
+          <span class="author-sep">·</span>
+          <span>Morteza Ziyadi</span>
+        </div>
+
+        <p class="hero-lede">
+          Classical projective geometry localizes the tiny fraction (&lt;1%) of visually ambiguous view graph bottlenecks such as missing focal metadata, symmetric monument facades, and lookalike rooms. Querying a pretrained VLM concurrently on compact visual canvases resolves global structural collapse with zero task training while preserving subpixel bundle adjustment precision.
+        </p>
+
+        <div class="hero-links">
+          <a class="btn-pill primary" href="assets/paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
+          <a class="btn-pill" href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary PDF</a>
+          <a class="btn-pill" href="#interactive-3d">Interactive 3D Viewer ↓</a>
+          <a class="btn-pill" href="https://github.com/sliu66william/rbrk" target="_blank" rel="noopener">GitHub Repository</a>
+        </div>
+
+        <figure class="editorial-figure">
+          <img src="assets/fig1_teaser.jpg" alt="REMAP teaser comparing COLMAP, GLOMAP, and REMAP on the symmetric Temple 360 orbit" data-lightbox />
+          <figcaption class="figure-caption">
+            <strong>Vision language arbitration for global Structure from Motion.</strong>
+            <strong>(a)</strong> On <code>temple</code>, opposite bays yield hundreds of locally valid SIFT RANSAC inliers across identical roof tiers, creating 474 false shortcut chords in the view graph.
+            <strong>(b, c)</strong> COLMAP (9.8% Pose AUC@10°) and GLOMAP (2.1%) fold the trajectory relative to ground truth (dashed green).
+            <strong>(d)</strong> REMAP flags inconsistent rotation cycles and queries a VLM concurrently on disputed pair canvases, pruning the symmetric shortcuts and recovering the full 360° loop (90.8%).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Abstract & Key Highlights -->
+    <section id="abstract" class="section-block">
+      <div class="container-wide">
+        <div class="container-prose" style="padding:0;">
+          <div class="eyebrow">Abstract</div>
+          <h2 class="section-heading">Geometry asks the question; visual reasoning breaks the tie.</h2>
+        </div>
+
+        <div class="abstract-card">
+          <p class="abstract-text">
+            Global Structure from Motion (SfM) jointly optimizes all cameras and 3D points in a single geometric formulation. It achieves subpixel accuracy when the input view graph is clean. In unconstrained captures, however, global optimization lacks high level visual context. It fails at discrete ambiguities such as unknown field of view, symmetric facades, and lookalike interiors. Recent methods rely on feedforward 3D pointmap networks or supervised pair classifiers. Yet pointmap regression sacrifices classical calibration precision, and pair classifiers require dense pairwise inference. Pretrained Vision Language Models (VLMs) cannot regress metric 3D poses directly, but they serve as effective zero shot sparse arbiters for global SfM. We present <strong>REMAP</strong> (<strong>Re</strong>asoning Guided Global <strong>Map</strong>ping) around this idea. Closed form projective checks fix deterministic geometric degeneracies and isolate the tiny fraction (&lt;1%) of ambiguous graph elements. REMAP renders only these disputed candidates onto compact visual canvases and queries the VLM concurrently on them before joint bundle adjustment (BA). This design requires zero task training. Across five calibrated, uncalibrated, fisheye, and Internet photo benchmarks, REMAP achieves strong pose accuracy and outperforms recent 3D foundation and classifier guided baselines without any 3D prior. It also works reliably with a lightweight VLM.
+          </p>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-value">73.7%</div>
+            <div class="metric-delta">+20.7 pts vs. GLUEMAP</div>
+            <div class="metric-label">Uncalibrated ETH3D (Zero EXIF) Pose AUC@1° and 88.1% AUC@5° using SIFT + 1 VLM FOV call (69.0% / 86.5% with lightweight <code>GPT-6-Luna</code>).</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">100.0%</div>
+            <div class="metric-delta">90.9% AUC@10°</div>
+            <div class="metric-label">IMC 2021 Phototourism Full view registration recall across all 9 Internet monument scenes (77.0% AUC@3° vs. 73.0% GLUEMAP).</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">91.2%</div>
+            <div class="metric-delta">+27.1 pts vs. GLOMAP</div>
+            <div class="metric-label">Tanks &amp; Temples + DeepBlending Pose AUC@10° (99.2% recall), unfolding symmetric <code>temple</code> (2.1% → 90.8%) and multi room interiors.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">&lt; 1%</div>
+            <div class="metric-delta">Median 2–9 VLM Calls</div>
+            <div class="metric-label">Fraction of verified edges inspected concurrently (median 2–3 calls on ETH3D, 9 on IMC 2021, 11–33 on 200–338 view captures).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method & Pipeline -->
+    <section id="method" class="section-block">
+      <div class="container-wide">
+        <div class="eyebrow">Method</div>
+        <h2 class="section-heading">Five surgical stages around exact global optimization</h2>
+        <p class="section-intro" style="max-width: 820px;">
+          Standard VLMs cannot regress metric camera poses at subdegree accuracy, and querying <i>O</i>(<i>N</i><sup>2</sup>) image pairs is prohibitively expensive. REMAP keeps GLOMAP’s continuous rotation averaging, global ray positioning, and Ceres bundle adjustment intact while invoking the VLM concurrently only where closed form projective invariants expose a discrete semantic tie.
+        </p>
+
+        <figure class="editorial-figure">
+          <img src="assets/fig2_pipeline.jpg" alt="REMAP five stage pipeline diagram" data-lightbox />
+          <figcaption class="figure-caption">
+            <strong>REMAP pipeline.</strong>
+            <strong>(a)</strong> Given unordered images and a raw view graph, projective checks localize discrete defects (&lt;1% of edges) for concurrent VLM arbitration.
+            <strong>(b)</strong> Stage 0 estimates missing horizontal field of view from perspective cues (1 call when uncalibrated).
+            <strong>(c)</strong> Stage 1 queries disputed rotation cycle pairs concurrently, and Stage 2 splits intraview track collisions.
+            <strong>(d)</strong> After global rotation and ray positioning, Stages 3 and 4 align subgraph scales, rescue periphery cameras via PnP, and run Ceres Joint BA to produce <strong>(e)</strong> the 3D reconstruction.
+          </figcaption>
+        </figure>
+
+        <div class="stages-grid">
+          <div class="stage-card">
+            <div>
+              <div class="stage-num">Stage 0 · Pre Verification</div>
+              <h3 class="stage-title">Focal Basin Initialization</h3>
+              <p class="stage-desc">When EXIF tags are absent, one VLM perspective check (or a numbered contact sheet on Internet photos) seeds <i>f</i><sub><i>i</i>,VLM</sub> before geometric verification, entering the convergence basin of joint (<i>f</i>, <i>c<sub>x</sub></i>, <i>c<sub>y</sub></i>) BA.</p>
+            </div>
+            <span class="stage-badge">1 VLM Call (Uncalibrated)</span>
+          </div>
+
+          <div class="stage-card">
+            <div>
+              <div class="stage-num">Stage 1 · SO(3) Graph</div>
+              <h3 class="stage-title">Cycle Symmetry Pruning</h3>
+              <p class="stage-desc">Fundamental cycle residuals δ<sub><i>C</i>(<i>e</i>)</sub> = ∠(∏ <b>R</b><sub><i>ab</i></sub>) iteratively peel frustrated MST trunks and shortcut chords (&lt;1% of edges) for concurrent VLM pair verification.</p>
+            </div>
+            <span class="stage-badge">8 Worker Concurrent VLM</span>
+          </div>
+
+          <div class="stage-card">
+            <div>
+              <div class="stage-num">Stage 2 · Bipartite Tracks</div>
+              <h3 class="stage-title">Intraview Track Splitting</h3>
+              <p class="stage-desc">Enforces projective injectivity: whenever two keypoints in the same image merge into one 3D track via periodic match slip, minimum weight graph cuts separate them cleanly.</p>
+            </div>
+            <span class="stage-badge geom-only">0 VLM Calls · Pure Geometry</span>
+          </div>
+
+          <div class="stage-card">
+            <div>
+              <div class="stage-num">Stage 3 · Post Positioning</div>
+              <h3 class="stage-title">Subgraph Scale Alignment</h3>
+              <p class="stage-desc">Fiedler spectral partitioning detects weakly linked room subgraphs (<i>G<sub>A</sub></i>, <i>G<sub>B</sub></i>) and locks relative scale via robust Sim(3) alignment, pruning parallel room clones.</p>
+            </div>
+            <span class="stage-badge">Concurrent Bridge Check</span>
+          </div>
+
+          <div class="stage-card">
+            <div>
+              <div class="stage-num">Stage 4 · Refinement</div>
+              <h3 class="stage-title">PnP Rescue &amp; Joint BA</h3>
+              <p class="stage-desc">Exempts cohesive sparse clusters, rescues dropped views via LO RANSAC PnP, restores unfolded loop seam tracks, and runs Ceres Joint BA guarded by an overhead BEV check.</p>
+            </div>
+            <span class="stage-badge">1 BEV Verification Call</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 3D Point Cloud & Camera Frustum Studio -->
+    <section id="interactive-3d" class="section-block">
+      <div class="container-wide">
+        <div class="eyebrow">Interactive 3D Comparison</div>
+        <h2 class="section-heading">Synchronized 3D reconstructions: GLOMAP vs. REMAP</h2>
+        <p class="section-intro" style="max-width: 840px;">
+          Orbit, pan, and zoom real COLMAP sparse/dense-colored 3D reconstructions and camera frustums side by side. Both viewports share a synchronized 3D camera so structural folding, missing walls, and dropped turnaround cameras can be inspected from any angle.
+        </p>
+
+        <!-- Scene Switcher Tabs -->
+        <div class="studio-shell">
+          <div class="scene-selector-bar" role="tablist" aria-label="3D Reconstruction Scenes">
+            <button class="scene-tab active" data-scene="temple" type="button">
+              <img src="assets/thumb_temple.jpg" alt="Temple thumbnail" />
+              <div>
+                <div class="scene-tab-title">Temple</div>
+                <div class="scene-tab-sub">2.1% → 90.8% AUC@10°</div>
+              </div>
+            </button>
+            <button class="scene-tab" data-scene="indoor" type="button">
+              <img src="assets/thumb_indoor.jpg" alt="Indoor Atrium thumbnail" />
+              <div>
+                <div class="scene-tab-title">Indoor Atrium</div>
+                <div class="scene-tab-sub">17.2% → 90.1% AUC@10°</div>
+              </div>
+            </button>
+            <button class="scene-tab" data-scene="delivery_area" type="button">
+              <img src="assets/thumb_delivery.jpg" alt="Delivery Area thumbnail" />
+              <div>
+                <div class="scene-tab-title">Delivery Area</div>
+                <div class="scene-tab-sub">Uncalib. · 15.3% → 94.1%</div>
+              </div>
+            </button>
+            <button class="scene-tab" data-scene="train" type="button">
+              <img src="assets/thumb_train.jpg" alt="Train thumbnail" />
+              <div>
+                <div class="scene-tab-title">Train</div>
+                <div class="scene-tab-sub">82.9% → 98.2% AUC@10°</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Scene Challenge Callout -->
+          <div class="scene-context-banner">
+            <div class="scene-context-text">
+              <strong id="scene-dataset-label">Tanks &amp; Temples · 338 views · 360° Symmetric Orbit</strong> —
+              <span id="scene-challenge-text">Identical pagoda facades across opposite sides generate 474 high-inlier SIFT shortcut chords, folding global rotation averaging onto a single hemisphere.</span>
+            </div>
+            <span class="category-pill" id="scene-vlm-calls" style="flex-shrink:0;">2 VLM calls</span>
+          </div>
+
+          <!-- Interactive Controls -->
+          <div class="viewer-toolbar">
+            <div class="toolbar-group">
+              <button id="toggle-autorotate" class="tool-chip active" type="button">↻ Auto-Orbit</button>
+              <button id="toggle-frustums" class="tool-chip active" type="button">⊿ Camera Frustums</button>
+              <button id="toggle-gt" class="tool-chip active" type="button">◯ Ground-Truth Loop</button>
+              <button id="toggle-darkbg" class="tool-chip" type="button">◐ Dark Studio</button>
+              <button id="btn-reset-view" class="tool-chip" type="button">⟲ Reset View</button>
+            </div>
+            <div class="slider-wrap">
+              <label for="slider-ptsize">Point size</label>
+              <input id="slider-ptsize" type="range" min="1.6" max="6.5" step="0.2" value="3.4" />
+            </div>
+          </div>
+
+          <!-- Dual Synchronized WebGL Canvases -->
+          <div class="dual-canvas-grid">
+            <div class="canvas-panel">
+              <canvas id="gl-canvas-glomap"></canvas>
+              <div class="canvas-overlay-top">
+                <span class="method-pill baseline">GLOMAP (Baseline)</span>
+                <span id="glo-auc-badge" class="auc-pill">2.1% AUC@10°</span>
+              </div>
+              <div class="canvas-overlay-bottom">
+                <span id="glo-note-chip" class="canvas-stat-chip">Collapsed pagoda &amp; folded 180° half-orbit</span>
+              </div>
+            </div>
+
+            <div class="canvas-panel">
+              <canvas id="gl-canvas-remap"></canvas>
+              <div class="canvas-overlay-top">
+                <span class="method-pill ours">REMAP (Ours)</span>
+                <span id="rem-auc-badge" class="auc-pill ours-auc">91.1% AUC@10°</span>
+              </div>
+              <div class="canvas-overlay-bottom">
+                <span id="rem-note-chip" class="canvas-stat-chip">1 VLM cycle grid call unfolds full 360° pagoda</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="viewer-legend">
+            <div class="legend-items">
+              <span><i class="legend-dot" style="background:#245CE0;"></i>Accurate Camera Frustum</span>
+              <span><i class="legend-dot" style="background:#E02E2E;"></i>Collapsed / Drifted Camera (&gt;10°)</span>
+              <span><i class="legend-dot" style="background:#0A9E6B;"></i>Ground-Truth Trajectory</span>
+            </div>
+            <span>Drag to orbit · Shift + Drag (or right-click) to pan · Scroll to zoom</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualizations & VLM Forensic Canvases -->
+    <section id="visualizations" class="section-block">
+      <div class="container-wide">
+        <div class="eyebrow">Visualizations</div>
+        <h2 class="section-heading">Inside REMAP’s visual canvases and trajectory repairs</h2>
+        <p class="section-intro" style="max-width: 820px;">
+          Once projective checks isolate a disputed edge or reconstruction checkpoint onto a structured canvas, the remaining visual judgment—comparing surrounding rooflines, lighting-invariant facade geometry, or unanchored camera wedges—becomes straightforward for an off-the-shelf VLM. Click any figure to inspect at full resolution.
+        </p>
+
+        <div class="viz-stack">
+          <!-- Figure 5: VLM Diagnostic Canvases -->
+          <figure class="editorial-figure">
+            <img src="assets/fig5_vlm_diagnostics.jpg" alt="Examples of geometry-triggered VLM canvases on Piazza San Marco and Big Ben" data-lightbox />
+            <figcaption class="figure-caption">
+              <strong>Geometry-triggered VLM diagnostic canvases.</strong>
+              <strong>(a, top left)</strong> On <code>piazza_san_marco</code> (IMC 2021), cycle residuals flag a 125-inlier shortcut across two perpendicular wings of Doge’s Palace; <code>GPT-6-Astra</code> spots the mismatched upper facade and prunes the edge.
+              <strong>(b, bottom left)</strong> A wide-baseline pair on the same palace wing across day/dusk lighting is preserved.
+              <strong>(c, right)</strong> On <code>big_ben</code>, Stage 4 overhead BEV verification selects the clean 31-camera anchored reconstruction (top) and rejects unanchored 0-observation outlier drift (bottom, red wedges).
+            </figcaption>
+          </figure>
+
+          <!-- Figure 3: Trajectory Gallery -->
+          <figure class="editorial-figure">
+            <img src="assets/fig3_3d_gallery.jpg" alt="Camera trajectory comparisons across train, drjohnson, and uncalibrated courtyard" data-lightbox />
+            <figcaption class="figure-caption">
+              <strong>Camera trajectory comparisons across diverse failure modes.</strong>
+              <strong>Row 1 (<code>train</code>):</strong> Stage 4 PnP rescue and Joint BA recover sparse turnaround views dropped by GLOMAP (82.9% → 98.2% AUC@10°).
+              <strong>Row 2 (<code>drjohnson</code>):</strong> Stages 2 and 4 preserve multi room doorway transitions where GLOMAP loses room coverage (57.0% → 82.0%).
+              <strong>Row 3 (<code>courtyard</code>, uncalibrated):</strong> Stages 0 and 1 prevent uncalibrated focal distortion and rotation collapse (25.9% → 98.2%).
+            </figcaption>
+          </figure>
+
+          <!-- Figure 6 + Figure 4 Side-by-Side -->
+          <div class="viz-two-col">
+            <figure class="editorial-figure">
+              <img src="assets/fig6_pointcloud_cmp.jpg" alt="Static high-resolution 3D point cloud comparison across temple, indoor, and delivery_area" data-lightbox />
+              <figcaption class="figure-caption">
+                <strong>Rendered 3D point cloud comparisons from identical viewpoints.</strong>
+                REMAP unfolds the collapsed 360° pagoda on <code>temple</code> (90.8%), separates twin atrium balconies on <code>indoor</code>, and restores the missing front bay wall on uncalibrated <code>delivery_area</code>.
+              </figcaption>
+            </figure>
+
+            <figure class="editorial-figure">
+              <img src="assets/fig4_analysis.jpg" alt="Focal autocalibration convergence across 25 ETH3D scenes and runtime vs accuracy tradeoff" data-lightbox />
+              <figcaption class="figure-caption">
+                <strong>Intrinsic autocalibration &amp; runtime tradeoff.</strong>
+                <strong>(a)</strong> Across all 25 uncalibrated ETH3D scenes, one Stage 0 VLM query places BA inside the true focal basin, converging to the ground truth DSLR focal length while default 1.2<i>W</i> initialization stays biased.
+                <strong>(b)</strong> Concurrent VLM arbitration lifts Pose AUC@10° from 64.1% to 91.2% while remaining faster than COLMAP.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quantitative Benchmarks -->
+    <section id="benchmarks" class="section-block">
+      <div class="container-wide">
+        <div class="eyebrow">Quantitative Results</div>
+        <h2 class="section-heading">Outperforming 3D foundation &amp; classifier stacks with pure 2D matches</h2>
+        <p class="section-intro" style="max-width: 820px;">
+          Across five public benchmarks spanning calibrated fisheye, pinhole, uncalibrated, and Internet tourist collections, REMAP achieves strong camera pose accuracy without external 3D pointmap networks or supervised doppelganger classifiers.
+        </p>
+
+        <div class="bench-tabs" role="tablist">
+          <button class="bench-tab active" data-bench="eth3d" type="button">ETH3D (25 Scenes · 3 Regimes)</button>
+          <button class="bench-tab" data-bench="imc" type="button">IMC 2021 Phototourism</button>
+          <button class="bench-tab" data-bench="tandt" type="button">Tanks &amp; Temples + DeepBlending</button>
+          <button class="bench-tab" data-bench="mip" type="button">Mip-NeRF 360 &amp; VLM Backbones</button>
+        </div>
+
+        <!-- ETH3D Panel -->
+        <div id="bench-eth3d" class="bench-panel active">
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Features / Priors</th>
+                <th>AUC@1°</th>
+                <th>AUC@3°</th>
+                <th>AUC@5°</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="5">Calibrated Official Raw Fisheye (25 Scenes)</td></tr>
+              <tr><td>OpenMVG / Theia</td><td>SIFT</td><td>60.4 / 71.8</td><td>68.1 / 79.2</td><td>70.1 / 81.2</td></tr>
+              <tr><td>COLMAP</td><td>SIFT</td><td>79.2</td><td>86.5</td><td>88.1</td></tr>
+              <tr><td>GLOMAP</td><td>SIFT</td><td><strong>80.8</strong></td><td><strong>88.5</strong></td><td><strong>90.3</strong></td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT (97.8% Recall · Zero 3D Priors)</td><td>74.5</td><td>86.3</td><td>89.1</td></tr>
+
+              <tr class="group-row"><td colspan="5">Calibrated Undistorted Pinhole (25 Scenes)</td></tr>
+              <tr><td>MP-SfM</td><td>SuperPoint + LightGlue + Depth</td><td>74.3</td><td>—</td><td>88.3</td></tr>
+              <tr><td>GLUEMAP</td><td>π³ + VGGSfM + Doppelgangers++</td><td>74.0</td><td>85.9</td><td><strong>89.0</strong></td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT (46.3s / scene · Zero 3D Priors)</td><td>78.1</td><td>86.3</td><td>88.5</td></tr>
+
+              <tr class="group-row"><td colspan="5">Uncalibrated Undistorted Pinhole · Zero EXIF (25 Scenes)</td></tr>
+              <tr><td>VGGT</td><td>Feedforward 3D Pointmaps</td><td>8.6</td><td>24.0</td><td>35.0</td></tr>
+              <tr><td>MASt3R-SfM</td><td>MASt3R Pointmaps</td><td>39.2</td><td>55.6</td><td>60.5</td></tr>
+              <tr><td>GLOMAP + Doppelgangers++</td><td>SIFT + Supervised Classifier</td><td>45.6</td><td>62.2</td><td>66.7</td></tr>
+              <tr><td>GLUEMAP</td><td>π³ + VGGSfM + Doppelgangers++</td><td>53.0</td><td>76.9</td><td>83.6</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours, GPT-6-Luna)</td><td>SIFT + Lightweight VLM (Median 3 Calls)</td><td>69.0</td><td>82.5</td><td>86.5</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours, GPT-6-Astra)</td><td>SIFT + VLM (Median 3 Calls · 65.5s / scene)</td><td>73.7</td><td>85.2</td><td>88.1</td></tr>
+            </tbody>
+          </table>
+          <div class="table-note">Pairwise Pose AUC (%) across all 25 ETH3D scenes. Feedforward pointmap models cannot process raw fisheye distortion directly and lose subpixel focal calibration in the uncalibrated zero EXIF regime.</div>
+        </div>
+
+        <!-- IMC 2021 Panel -->
+        <div id="bench-imc" class="bench-panel">
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Features / Priors</th>
+                <th>AUC@3°</th>
+                <th>AUC@5°</th>
+                <th>AUC@10°</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>π³ + BA</td><td>Feedforward 3D + BA</td><td>45.8</td><td>54.8</td><td>65.9</td></tr>
+              <tr><td>GLOMAP + DG++</td><td>ALIKED + LightGlue + DG++</td><td>62.8</td><td>72.4</td><td>82.5</td></tr>
+              <tr><td>GLUEMAP</td><td>π³ + SIFT + Doppelgangers++</td><td>73.0</td><td>81.3</td><td>89.1</td></tr>
+              <tr><td>GLOMAP + DG++</td><td>SIFT + Doppelgangers++</td><td>76.9</td><td>83.8</td><td>90.1</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>RootSIFT + ALIKED+LG (Zero 3D Priors)</td><td>77.0</td><td>84.2</td><td>90.9</td></tr>
+            </tbody>
+          </table>
+          <div class="table-note">Evaluated across all 9 official IMC 2021 Phototourism Full test scenes (~100 uncalibrated tourist photos per landmark; 100.0% registration recall across all 9 scenes, median 9 VLM calls, 299.9s / scene).</div>
+        </div>
+
+        <!-- TandT + DB Panel -->
+        <div id="bench-tandt" class="bench-panel">
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Method (Identical SIFT DB)</th>
+                <th>Recall (%)</th>
+                <th>AUC@1°</th>
+                <th>AUC@5°</th>
+                <th>AUC@10°</th>
+                <th>Time* (s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>COLMAP† (Incremental)</td><td>92.1</td><td>53.7</td><td>64.2</td><td>66.7</td><td>417.2</td></tr>
+              <tr><td>GLOMAP† (Global Baseline)</td><td>92.1</td><td>50.5</td><td>62.1</td><td>64.1</td><td>109.9</td></tr>
+              <tr><td>REMAP w/o VLM (Geometry Only)</td><td>99.2</td><td>57.2</td><td>70.6</td><td>73.4</td><td>180.9</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours, Concurrent VLM)</td><td>99.2</td><td>68.7</td><td>86.9</td><td>91.2</td><td>409.7</td></tr>
+            </tbody>
+          </table>
+          <div class="table-note">5 scenes across Tanks and Temples + DeepBlending (<code>train</code>, <code>truck</code>, <code>temple</code>, <code>drjohnson</code>, <code>playroom</code>; ~33 concurrent VLM calls across 8 threads). *Time averages the 4 scenes excluding <code>temple</code>, where default COLMAP reaches the 1800s timeout.</div>
+        </div>
+
+        <!-- Mip-NeRF 360 & VLM Backbones Panel -->
+        <div id="bench-mip" class="bench-panel">
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Benchmark / Setting</th>
+                <th>Method</th>
+                <th>Recall (%)</th>
+                <th>AUC@3°</th>
+                <th>AUC@5°</th>
+                <th>AUC@10°</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="6">Mip-NeRF 360 (All 9 Scenes · Clean Capture Safety Check)</td></tr>
+              <tr><td>Mip-NeRF 360</td><td>OpenMVG</td><td>—</td><td>73.4</td><td>78.3</td><td>84.9</td></tr>
+              <tr><td>Mip-NeRF 360</td><td>COLMAP†</td><td>96.9</td><td>88.6</td><td>90.8</td><td>92.5</td></tr>
+              <tr><td>Mip-NeRF 360</td><td>GLOMAP†</td><td>99.1</td><td>91.1</td><td>93.9</td><td>96.0</td></tr>
+              <tr class="ours-row"><td>Mip-NeRF 360</td><td>REMAP (Ours)</td><td>99.7</td><td>91.7</td><td>94.6</td><td>96.9</td></tr>
+            </tbody>
+          </table>
+          <div class="table-note">On clean, dense capture orbits (median 11 concurrent VLM calls, 168.1s / scene), REMAP acts as a lossless upgrade, preserving subdegree accuracy while rescuing hard periphery foliage views on <code>stump</code> and <code>flowers</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citation -->
+    <section id="citation" class="section-block">
+      <div class="container-wide">
+        <div class="eyebrow">Citation</div>
+        <h2 class="section-heading">BibTeX</h2>
+        <div class="bibtex-card">
+          <button id="copy-bib-btn" class="copy-btn" type="button">Copy BibTeX</button>
+<pre id="bibtex-content" style="margin:0;">@article{liu2026remap,
+  title   = {Vision Language Models as Sparse Arbiters for Global Structure from Motion},
+  author  = {Liu, Sheng and Ziyadi, Morteza},
+  journal = {Technical Report},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container-wide footer-inner">
+      <div>REMAP · Sheng Liu &amp; Morteza Ziyadi · Vision Language Models as Sparse Arbiters for Global Structure from Motion</div>
+      <div style="display:flex; gap:20px;">
+        <a href="assets/paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
+        <a href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary</a>
+        <a href="https://github.com/sliu66william/rbrk" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Resolution Figure Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed figure preview">
+    <img id="lightbox-img" src="" alt="Expanded figure" />
+  </div>
+
+  <script src="assets/scenes_3d.js"></script>
+  <script src="viewer3d.js"></script>
+  <script>
+    // Benchmark tabs
+    document.querySelectorAll(".bench-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bench-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".bench-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const panel = document.getElementById("bench-" + btn.dataset.bench);
+        if (panel) panel.classList.add("active");
+      });
+    });
+
+    // Click-to-zoom figure lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    document.querySelectorAll("img[data-lightbox]").forEach((img) => {
+      img.addEventListener("click", () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lb.classList.remove("open");
+    });
+
+    // Copy BibTeX
+    const copyBtn = document.getElementById("copy-bib-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const text = document.getElementById("bibtex-content").textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = "Copied ✓";
+          setTimeout(() => { copyBtn.textContent = "Copy BibTeX"; }, 1800);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
