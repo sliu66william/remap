@@ -97,7 +97,7 @@
             <div class="metric-aspect">Pose Accuracy</div>
             <div class="metric-value">+20.7 pts</div>
             <div class="metric-delta">Zero EXIF Calibration Gain</div>
-            <div class="metric-label">Lifts uncalibrated ETH3D Pose AUC@1° from 53.0% (GLUEMAP) to 73.7%, and calibrated TandT+DB AUC@10° from 64.1% (GLOMAP) to 91.2%.</div>
+            <div class="metric-label">Lifts uncalibrated ETH3D Pose AUC@1° from 53.0% to 73.7%, and calibrated Tanks &amp; Temples + DeepBlending AUC@10° from 64.1% to 91.2%.</div>
           </div>
           <div class="metric-card">
             <div class="metric-aspect">Completeness</div>
@@ -109,13 +109,13 @@
             <div class="metric-aspect">Sparse Budget</div>
             <div class="metric-value">&lt; 1%</div>
             <div class="metric-delta">Verified Edges Queried</div>
-            <div class="metric-label">Closed form cycle and spectral checks fix deterministic degeneracies, sending a median of 2–3 concurrent VLM calls on ETH3D (9 on IMC 2021).</div>
+            <div class="metric-label">Closed form cycle and spectral checks resolve deterministic degeneracies and send only ambiguous bottleneck pairs for concurrent VLM inspection.</div>
           </div>
           <div class="metric-card">
             <div class="metric-aspect">Zero Training</div>
             <div class="metric-value">0 Priors</div>
             <div class="metric-delta">No 3D Backbone Needed</div>
-            <div class="metric-label">Operates purely on 2D correspondences with off the shelf VLMs, retaining 69.0% / 86.5% uncalibrated AUC@1°/5° with lightweight <code>GPT-6-Luna</code>.</div>
+            <div class="metric-label">Operates purely on 2D correspondences with an off the shelf VLM, requiring zero task training, supervised pair classifiers, or 3D pointmap models.</div>
           </div>
         </div>
       </div>
@@ -148,7 +148,7 @@
               <h3 class="stage-title">Focal Basin Initialization</h3>
               <p class="stage-desc">When EXIF tags are absent, one VLM perspective check (or a numbered contact sheet on Internet photos) seeds <i>f</i><sub><i>i</i>,VLM</sub> before geometric verification, entering the convergence basin of joint (<i>f</i>, <i>c<sub>x</sub></i>, <i>c<sub>y</sub></i>) BA.</p>
             </div>
-            <span class="stage-badge">1 VLM Call (Uncalibrated)</span>
+            <span class="stage-badge">1 VLM Call</span>
           </div>
 
           <div class="stage-card">
@@ -358,10 +358,10 @@
         </p>
 
         <div class="bench-tabs" role="tablist">
-          <button class="bench-tab active" data-bench="eth3d" type="button">ETH3D (25 Scenes · 3 Regimes)</button>
+          <button class="bench-tab active" data-bench="eth3d" type="button">ETH3D (25 Scenes)</button>
           <button class="bench-tab" data-bench="imc" type="button">IMC 2021 Phototourism</button>
           <button class="bench-tab" data-bench="tandt" type="button">Tanks &amp; Temples + DeepBlending</button>
-          <button class="bench-tab" data-bench="mip" type="button">Mip-NeRF 360 &amp; VLM Backbones</button>
+          <button class="bench-tab" data-bench="mip" type="button">Mip-NeRF 360</button>
         </div>
 
         <!-- ETH3D Panel -->
@@ -381,20 +381,19 @@
               <tr><td>OpenMVG / Theia</td><td>SIFT</td><td>60.4 / 71.8</td><td>68.1 / 79.2</td><td>70.1 / 81.2</td></tr>
               <tr><td>COLMAP</td><td>SIFT</td><td>79.2</td><td>86.5</td><td>88.1</td></tr>
               <tr><td>GLOMAP</td><td>SIFT</td><td><strong>80.8</strong></td><td><strong>88.5</strong></td><td><strong>90.3</strong></td></tr>
-              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT (97.8% Recall · Zero 3D Priors)</td><td>74.5</td><td>86.3</td><td>89.1</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT + VLM</td><td>74.5</td><td>86.3</td><td>89.1</td></tr>
 
               <tr class="group-row"><td colspan="5">Calibrated Undistorted Pinhole (25 Scenes)</td></tr>
               <tr><td>MP-SfM</td><td>SuperPoint + LightGlue + Depth</td><td>74.3</td><td>—</td><td>88.3</td></tr>
               <tr><td>GLUEMAP</td><td>π³ + VGGSfM + Doppelgangers++</td><td>74.0</td><td>85.9</td><td><strong>89.0</strong></td></tr>
-              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT (46.3s / scene · Zero 3D Priors)</td><td>78.1</td><td>86.3</td><td>88.5</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT + VLM</td><td><strong>78.1</strong></td><td><strong>86.3</strong></td><td>88.5</td></tr>
 
               <tr class="group-row"><td colspan="5">Uncalibrated Undistorted Pinhole · Zero EXIF (25 Scenes)</td></tr>
               <tr><td>VGGT</td><td>Feedforward 3D Pointmaps</td><td>8.6</td><td>24.0</td><td>35.0</td></tr>
               <tr><td>MASt3R-SfM</td><td>MASt3R Pointmaps</td><td>39.2</td><td>55.6</td><td>60.5</td></tr>
               <tr><td>GLOMAP + Doppelgangers++</td><td>SIFT + Supervised Classifier</td><td>45.6</td><td>62.2</td><td>66.7</td></tr>
               <tr><td>GLUEMAP</td><td>π³ + VGGSfM + Doppelgangers++</td><td>53.0</td><td>76.9</td><td>83.6</td></tr>
-              <tr class="ours-row"><td>REMAP (Ours, GPT-6-Luna)</td><td>SIFT + Lightweight VLM (Median 3 Calls)</td><td>69.0</td><td>82.5</td><td>86.5</td></tr>
-              <tr class="ours-row"><td>REMAP (Ours, GPT-6-Astra)</td><td>SIFT + VLM (Median 3 Calls · 65.5s / scene)</td><td>73.7</td><td>85.2</td><td>88.1</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>SIFT + VLM</td><td><strong>73.7</strong></td><td><strong>85.2</strong></td><td><strong>88.1</strong></td></tr>
             </tbody>
           </table>
           <div class="table-note">Pairwise Pose AUC (%) across all 25 ETH3D scenes. Feedforward pointmap models cannot process raw fisheye distortion directly and lose subpixel focal calibration in the uncalibrated zero EXIF regime.</div>
@@ -417,10 +416,10 @@
               <tr><td>GLOMAP + DG++</td><td>ALIKED + LightGlue + DG++</td><td>62.8</td><td>72.4</td><td>82.5</td></tr>
               <tr><td>GLUEMAP</td><td>π³ + SIFT + Doppelgangers++</td><td>73.0</td><td>81.3</td><td>89.1</td></tr>
               <tr><td>GLOMAP + DG++</td><td>SIFT + Doppelgangers++</td><td>76.9</td><td>83.8</td><td>90.1</td></tr>
-              <tr class="ours-row"><td>REMAP (Ours)</td><td>RootSIFT + ALIKED+LG (Zero 3D Priors)</td><td>77.0</td><td>84.2</td><td>90.9</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td>RootSIFT + ALIKED + LightGlue + VLM</td><td><strong>77.0</strong></td><td><strong>84.2</strong></td><td><strong>90.9</strong></td></tr>
             </tbody>
           </table>
-          <div class="table-note">Evaluated across all 9 official IMC 2021 Phototourism Full test scenes (~100 uncalibrated tourist photos per landmark; 100.0% registration recall across all 9 scenes, median 9 VLM calls, 299.9s / scene).</div>
+          <div class="table-note">Evaluated across all 9 official IMC 2021 Phototourism Full test scenes (~100 uncalibrated tourist photos per landmark; 100.0% registration recall across all 9 scenes).</div>
         </div>
 
         <!-- TandT + DB Panel -->
@@ -428,30 +427,27 @@
           <table class="editorial-table">
             <thead>
               <tr>
-                <th>Method (Identical SIFT DB)</th>
+                <th>Method</th>
                 <th>Recall (%)</th>
                 <th>AUC@1°</th>
                 <th>AUC@5°</th>
                 <th>AUC@10°</th>
-                <th>Time* (s)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>COLMAP† (Incremental)</td><td>92.1</td><td>53.7</td><td>64.2</td><td>66.7</td><td>417.2</td></tr>
-              <tr><td>GLOMAP† (Global Baseline)</td><td>92.1</td><td>50.5</td><td>62.1</td><td>64.1</td><td>109.9</td></tr>
-              <tr><td>REMAP w/o VLM (Geometry Only)</td><td>99.2</td><td>57.2</td><td>70.6</td><td>73.4</td><td>180.9</td></tr>
-              <tr class="ours-row"><td>REMAP (Ours, Concurrent VLM)</td><td>99.2</td><td>68.7</td><td>86.9</td><td>91.2</td><td>409.7</td></tr>
+              <tr><td>COLMAP</td><td>92.1</td><td>53.7</td><td>64.2</td><td>66.7</td></tr>
+              <tr><td>GLOMAP</td><td>92.1</td><td>50.5</td><td>62.1</td><td>64.1</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td><strong>99.2</strong></td><td><strong>68.7</strong></td><td><strong>86.9</strong></td><td><strong>91.2</strong></td></tr>
             </tbody>
           </table>
-          <div class="table-note">5 scenes across Tanks and Temples + DeepBlending (<code>train</code>, <code>truck</code>, <code>temple</code>, <code>drjohnson</code>, <code>playroom</code>; ~33 concurrent VLM calls across 8 threads). *Time averages the 4 scenes excluding <code>temple</code>, where default COLMAP reaches the 1800s timeout.</div>
+          <div class="table-note">Evaluated across 5 scenes in Tanks and Temples + DeepBlending (<code>train</code>, <code>truck</code>, <code>temple</code>, <code>drjohnson</code>, <code>playroom</code>) using identical SIFT feature databases.</div>
         </div>
 
-        <!-- Mip-NeRF 360 & VLM Backbones Panel -->
+        <!-- Mip-NeRF 360 Panel -->
         <div id="bench-mip" class="bench-panel">
           <table class="editorial-table">
             <thead>
               <tr>
-                <th>Benchmark / Setting</th>
                 <th>Method</th>
                 <th>Recall (%)</th>
                 <th>AUC@3°</th>
@@ -460,14 +456,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="group-row"><td colspan="6">Mip-NeRF 360 (All 9 Scenes · Clean Capture Safety Check)</td></tr>
-              <tr><td>Mip-NeRF 360</td><td>OpenMVG</td><td>—</td><td>73.4</td><td>78.3</td><td>84.9</td></tr>
-              <tr><td>Mip-NeRF 360</td><td>COLMAP†</td><td>96.9</td><td>88.6</td><td>90.8</td><td>92.5</td></tr>
-              <tr><td>Mip-NeRF 360</td><td>GLOMAP†</td><td>99.1</td><td>91.1</td><td>93.9</td><td>96.0</td></tr>
-              <tr class="ours-row"><td>Mip-NeRF 360</td><td>REMAP (Ours)</td><td>99.7</td><td>91.7</td><td>94.6</td><td>96.9</td></tr>
+              <tr><td>OpenMVG</td><td>—</td><td>73.4</td><td>78.3</td><td>84.9</td></tr>
+              <tr><td>COLMAP</td><td>96.9</td><td>88.6</td><td>90.8</td><td>92.5</td></tr>
+              <tr><td>GLOMAP</td><td>99.1</td><td>91.1</td><td>93.9</td><td>96.0</td></tr>
+              <tr class="ours-row"><td>REMAP (Ours)</td><td><strong>99.7</strong></td><td><strong>91.7</strong></td><td><strong>94.6</strong></td><td><strong>96.9</strong></td></tr>
             </tbody>
           </table>
-          <div class="table-note">On clean, dense capture orbits (median 11 concurrent VLM calls, 168.1s / scene), REMAP acts as a lossless upgrade, preserving subdegree accuracy while rescuing hard periphery foliage views on <code>stump</code> and <code>flowers</code>.</div>
+          <div class="table-note">Evaluated across all 9 Mip-NeRF 360 indoor and outdoor capture orbits.</div>
         </div>
       </div>
     </section>
