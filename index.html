@@ -28,7 +28,10 @@
 
       <div class="header-actions">
         <a class="btn-pill" href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary</a>
-        <a class="btn-pill primary" href="assets/paper.pdf" target="_blank" rel="noopener">Read Paper</a>
+        <a class="btn-pill primary btn-header-paper" href="assets/paper.pdf" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Paper PDF ↗
+        </a>
       </div>
     </div>
   </header>
@@ -52,15 +55,15 @@
           <span>Morteza Ziyadi</span>
         </div>
 
-        <p class="hero-lede">
-          Classical projective geometry localizes the tiny fraction (&lt;1%) of visually ambiguous view graph bottlenecks such as missing focal metadata, symmetric monument facades, and lookalike rooms. Querying a pretrained VLM concurrently on compact visual canvases resolves global structural collapse with zero task training while preserving subpixel bundle adjustment precision.
-        </p>
-
         <div class="hero-links">
-          <a class="btn-pill primary" href="assets/paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
-          <a class="btn-pill" href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary PDF</a>
-          <a class="btn-pill" href="#interactive-3d">Interactive 3D Viewer ↓</a>
-          <a class="btn-pill" href="https://github.com/sliu66william/rbrk" target="_blank" rel="noopener">GitHub Repository</a>
+          <a class="btn-paper-hero" href="assets/paper.pdf" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Read the Paper (PDF)</span>
+            <span class="btn-paper-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="btn-pill btn-hero-secondary" href="assets/supplementary.pdf" target="_blank" rel="noopener">Supplementary PDF</a>
+          <a class="btn-pill btn-hero-secondary" href="#interactive-3d">Interactive 3D Viewer ↓</a>
+          <a class="btn-pill btn-hero-secondary" href="https://github.com/sliu66william/rbrk" target="_blank" rel="noopener">GitHub Repository</a>
         </div>
 
         <figure class="editorial-figure">
@@ -91,24 +94,28 @@
 
         <div class="metrics-strip">
           <div class="metric-card">
-            <div class="metric-value">73.7%</div>
-            <div class="metric-delta">+20.7 pts vs. GLUEMAP</div>
-            <div class="metric-label">Uncalibrated ETH3D (Zero EXIF) Pose AUC@1° and 88.1% AUC@5° using SIFT + 1 VLM FOV call (69.0% / 86.5% with lightweight <code>GPT-6-Luna</code>).</div>
+            <div class="metric-aspect">Pose Accuracy</div>
+            <div class="metric-value">+20.7 pts</div>
+            <div class="metric-delta">Zero EXIF Calibration Gain</div>
+            <div class="metric-label">Lifts uncalibrated ETH3D Pose AUC@1° from 53.0% (GLUEMAP) to 73.7%, and calibrated TandT+DB AUC@10° from 64.1% (GLOMAP) to 91.2%.</div>
           </div>
           <div class="metric-card">
-            <div class="metric-value">100.0%</div>
-            <div class="metric-delta">90.9% AUC@10°</div>
-            <div class="metric-label">IMC 2021 Phototourism Full view registration recall across all 9 Internet monument scenes (77.0% AUC@3° vs. 73.0% GLUEMAP).</div>
+            <div class="metric-aspect">Completeness</div>
+            <div class="metric-value">100%</div>
+            <div class="metric-delta">View Registration Recall</div>
+            <div class="metric-label">Registers every valid photograph across all 9 IMC 2021 Internet monument scenes, with 99.7% recall on Mip-NeRF 360 and 99.2% on TandT+DB.</div>
           </div>
           <div class="metric-card">
-            <div class="metric-value">91.2%</div>
-            <div class="metric-delta">+27.1 pts vs. GLOMAP</div>
-            <div class="metric-label">Tanks &amp; Temples + DeepBlending Pose AUC@10° (99.2% recall), unfolding symmetric <code>temple</code> (2.1% → 90.8%) and multi room interiors.</div>
-          </div>
-          <div class="metric-card">
+            <div class="metric-aspect">Sparse Budget</div>
             <div class="metric-value">&lt; 1%</div>
-            <div class="metric-delta">Median 2–9 VLM Calls</div>
-            <div class="metric-label">Fraction of verified edges inspected concurrently (median 2–3 calls on ETH3D, 9 on IMC 2021, 11–33 on 200–338 view captures).</div>
+            <div class="metric-delta">Verified Edges Queried</div>
+            <div class="metric-label">Closed form cycle and spectral checks fix deterministic degeneracies, sending a median of 2–3 concurrent VLM calls on ETH3D (9 on IMC 2021).</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-aspect">Zero Training</div>
+            <div class="metric-value">0 Priors</div>
+            <div class="metric-delta">No 3D Backbone Needed</div>
+            <div class="metric-label">Operates purely on 2D correspondences with off the shelf VLMs, retaining 69.0% / 86.5% uncalibrated AUC@1°/5° with lightweight <code>GPT-6-Luna</code>.</div>
           </div>
         </div>
       </div>
