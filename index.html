@@ -23,7 +23,6 @@
         <a href="#interactive-3d">3D Comparison</a>
         <a href="#visualizations">Visualizations</a>
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#citation">Citation</a>
       </nav>
 
       <div class="header-actions">
@@ -466,23 +465,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Citation -->
-    <section id="citation" class="section-block">
-      <div class="container-wide">
-        <div class="eyebrow">Citation</div>
-        <h2 class="section-heading">BibTeX</h2>
-        <div class="bibtex-card">
-          <button id="copy-bib-btn" class="copy-btn" type="button">Copy BibTeX</button>
-<pre id="bibtex-content" style="margin:0;">@article{liu2026remap,
-  title   = {Vision Language Models as Sparse Arbiters for Global Structure from Motion},
-  author  = {Liu, Sheng and Ziyadi, Morteza},
-  journal = {Technical Report},
-  year    = {2026}
-}</pre>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -529,18 +511,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") lb.classList.remove("open");
     });
-
-    // Copy BibTeX
-    const copyBtn = document.getElementById("copy-bib-btn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", () => {
-        const text = document.getElementById("bibtex-content").textContent;
-        navigator.clipboard.writeText(text).then(() => {
-          copyBtn.textContent = "Copied ✓";
-          setTimeout(() => { copyBtn.textContent = "Copy BibTeX"; }, 1800);
-        });
-      });
-    }
   </script>
 </body>
 </html>
